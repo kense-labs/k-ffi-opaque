@@ -1,4 +1,4 @@
-namespace core;
+namespace ffi_opaque_core;
 
 import std;
 

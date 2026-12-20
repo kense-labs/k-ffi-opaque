@@ -1,7 +1,7 @@
 namespace ffi_opaque;
 
 import std;
-import .internal.core;
+import .internal.ffi_opaque_core;
 
 struct OpaqueRegistry {
     cap:   i64    = 4,
@@ -28,7 +28,7 @@ fn register_type(reg: OpaqueRegistry&, tag: i64, dtor_id: i64) -> TypeTicket {
     if tag <= 0 || dtor_id <= 0 {
         return TypeTicket { ok: false, rc: 1, .. };
     }
-    if core::has_tag(reg.tags[..], reg.count, tag) {
+    if ffi_opaque_core::has_tag(reg.tags[..], reg.count, tag) {
         return TypeTicket { ok: false, rc: 2, .. };
     }
     if reg.count >= reg.cap {
