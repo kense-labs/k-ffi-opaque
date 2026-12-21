@@ -17,14 +17,14 @@ struct TypeTicket {
     tag:     i64  = 0,
 }
 
-fn opaque_diagnostic(rc: i64) -> const u8[:] {
+inline fn opaque_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid opaque type tag or destructor id"; }
     if rc == 2 { return "opaque type tag already registered"; }
     return "opaque type registry full";
 }
 
-fn register_type(reg: OpaqueRegistry&, tag: i64, dtor_id: i64) -> TypeTicket {
+inline fn register_type(reg: OpaqueRegistry&, tag: i64, dtor_id: i64) -> TypeTicket {
     if tag <= 0 || dtor_id <= 0 {
         return TypeTicket { ok: false, rc: 1, .. };
     }
@@ -35,8 +35,8 @@ fn register_type(reg: OpaqueRegistry&, tag: i64, dtor_id: i64) -> TypeTicket {
         return TypeTicket { ok: false, rc: 3, .. };
     }
     let id = reg.count;
-    reg.tags[id] = tag;
-    reg.dtors[id] = dtor_id;
+    reg.tags[(id) & 7] = tag;
+    reg.dtors[(id) & 7] = dtor_id;
     reg.count += 1;
     return TypeTicket { ok: true, rc: 0, type_id: id, tag: tag };
 }
